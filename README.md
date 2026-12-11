@@ -116,22 +116,25 @@ uvicorn api:app --host 127.0.0.1 --port 8000
 
 ---
 
-## Deploying to a Live Public URL (Docker)
+## Deploying to a Live Public URL (Free, No Docker Required)
 
-The included `Dockerfile` builds `frontend/` with Node 22 and runs `uvicorn api:app` on `${PORT:-7860}` in a single container.
+Because `frontend/dist/` is a lightweight static bundle (~263 KB) served directly by `api.py`, you can deploy the entire full-stack app on **Render's Free Python Web Service ($0/month, no credit card or Docker required)**.
 
-### Option A: Hugging Face Spaces (Free Docker Space — Recommended)
-1. Push this repository to GitHub (verify `.env`, `core/.env`, `data/`, and `samples/auair/` are ignored).
-2. Create a new **Space** on Hugging Face and select **Docker** as the SDK.
-3. Connect or push the repository to the Space.
-4. Under **Space Settings -> Variables and secrets**, add:
-   * `GROQ_API_KEY` (and/or `GEMINI_API_KEY`, `GEMINI_MODEL`)
-   * `LLM_PROVIDER=groq` (or `auto`)
-5. Wait for the Docker build to finish—your Space will be live on a public URL at port `7860`.
+### Deploy on Render (Recommended — Free Tier)
+1. Push this repository to GitHub (including `frontend/dist/`, while `.env`, `core/.env`, `data/`, and `samples/auair/` remain ignored).
+2. Sign in to [Render](https://render.com) with GitHub -> **New + -> Web Service** -> select your repository (or **New + -> Blueprint** to auto-read `render.yaml`).
+3. Configure the service:
+   * **Runtime:** `Python 3`
+   * **Instance Type:** `Free` (`$0/month`)
+   * **Build Command:** `pip install -r requirements-api.txt` *(excludes Streamlit/PyArrow to stay well inside Render's 512 MB free RAM)*
+   * **Start Command:** `uvicorn api:app --host 0.0.0.0 --port $PORT`
+4. Add **Environment Variables** in Render:
+   * `GROQ_API_KEY` = your Groq key
+   * `LLM_PROVIDER` = `groq` (or `auto`)
+   * `GROQ_VISION_MODEL` = `qwen/qwen3.8-27b`
+   * `GROQ_CHAT_MODEL` = `openai/gpt-oss-120b`
+   * *(Optional)* `GEMINI_API_KEY` and `GEMINI_MODEL`
+5. Click **Deploy Web Service**. Render will give you a live `https://<your-app>.onrender.com` URL. *(Note: Render's free tier spins down after 15 minutes of inactivity and takes ~30–60s to wake on the first visit.)*
 
-### Option B: Render (Docker Web Service)
-1. Push this repository to GitHub.
-2. In Render, click **New + -> Web Service**, select your repo, and choose **Docker** as the runtime.
-3. Add the same environment variables (`GROQ_API_KEY`, `LLM_PROVIDER`, optional `GEMINI_API_KEY` / `GEMINI_MODEL`).
-4. Deploy—Render injects `PORT` automatically and `Dockerfile` binds to `0.0.0.0:$PORT`.
+*(Optional alternative: you can also deploy `frontend/` to **Vercel** for free and run only `api.py` on Render, though keeping both in one Render Web Service avoids CORS and gives you a single URL.)*
 # SKYwatch-AI
