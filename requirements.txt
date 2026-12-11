@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+python-multipart
+streamlit
+google-genai
+opencv-python-headless
+imageio-ffmpeg
+requests
+pytest
+python-dotenv
